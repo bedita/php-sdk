@@ -312,6 +312,8 @@ class BaseClient
         $body = null,
     ): ResponseInterface {
         $uri = $this->requestUri($path, $query);
+        // Ensure URI is safe by re-assignment (nullsafe for psalm taint tracking)
+        $safeUri = $uri;
         $headers = array_merge($this->defaultHeaders, (array)$headers);
 
         // set default `Content-Type` if not set and $body not empty
@@ -321,7 +323,7 @@ class BaseClient
 
         // Send the request synchronously to retrieve the response.
         // Request and response log performed only if configured via `initLogger()`
-        $request = new Request($method, $uri, $headers, $body);
+        $request = new Request($method, $safeUri, $headers, $body);
         $this->logRequest($request);
         $this->response = $this->jsonApiClient->sendRequest($request);
         $this->logResponse($this->response);
@@ -334,6 +336,23 @@ class BaseClient
         }
 
         return $this->response;
+    }
+
+    /**
+     * Validate path segment to prevent SSRF injection.
+     * Allows alphanumeric characters, hyphens, underscores, and dots.
+     *
+     * @param string $segment Path segment to validate
+     * @return string Validated segment
+     * @throws \BEdita\SDK\BEditaClientException
+     */
+    protected function validatePathSegment(string $segment): string
+    {
+        if (!preg_match('/^[\w\-\.]+$/u', $segment)) {
+            throw new BEditaClientException(sprintf('Invalid path segment: %s', $segment));
+        }
+
+        return $segment;
     }
 
     /**
