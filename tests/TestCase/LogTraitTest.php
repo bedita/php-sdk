@@ -16,13 +16,13 @@ namespace BEdita\SDK\Test\TestCase;
 
 use BEdita\SDK\BEditaClient;
 use BEdita\SDK\LogTrait;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * {@see \BEdita\SDK\LogTrait} Test Case
  */
-#[CoversClass(LogTrait::class)]
+#[CoversTrait(LogTrait::class)]
 class LogTraitTest extends TestCase
 {
     /**
