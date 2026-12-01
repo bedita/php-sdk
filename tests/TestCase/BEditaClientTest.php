@@ -614,7 +614,7 @@ class BEditaClientTest extends TestCase
             }
         };
         $this->expectException(BEditaClientException::class);
-        $this->expectExceptionMessage('Invalid response from PATCH /streams/999/relationships/object');
+        $this->expectExceptionMessage('Invalid response from PATCH /streams/123456789/relationships/object');
         $this->expectExceptionCode(503);
         $client->addStreamToMedia('123456789', '999', 'images');
     }
