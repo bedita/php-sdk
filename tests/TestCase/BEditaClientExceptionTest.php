@@ -15,12 +15,14 @@ declare(strict_types=1);
 namespace BEdita\SDK\Test\TestCase;
 
 use BEdita\SDK\BEditaClientException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Test for class BEditaClientException
+ * {@see \BEdita\SDK\BEditaClientException} Test Case
  */
+#[CoversClass(BEditaClientException::class)]
 class BEditaClientExceptionTest extends TestCase
 {
     /**
