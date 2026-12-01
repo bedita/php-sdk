@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" colors="true" processIsolation="false" stopOnFailure="false" bootstrap="./tests/bootstrap.php" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
+<phpunit
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    colors="true"
+    processIsolation="false"
+    stopOnFailure="false"
+    bootstrap="./tests/bootstrap.php"
+    cacheDirectory=".phpunit.cache"
+    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.1/phpunit.xsd"
+    displayDetailsOnTestsThatTriggerDeprecations="false"
+    displayDetailsOnTestsThatTriggerErrors="false"
+    displayDetailsOnTestsThatTriggerNotices="false"
+    displayDetailsOnTestsThatTriggerWarnings="false"
+    displayDetailsOnPhpunitDeprecations="false"
+>
   <source>
     <include>
       <directory suffix=".php">./src/</directory>
@@ -7,11 +20,11 @@
   </source>
   <php>
     <ini name="memory_limit" value="-1"/>
-    <ini name="apc.enable_cli" value="1"/>
+    <const name="UNIT_TEST_RUN" value="1"/>
   </php>
   <!-- Add any additional test suites you want to run here -->
   <testsuites>
-    <testsuite name="BEdita 4 PHP SDK">
+    <testsuite name="BEdita PHP SDK">
       <directory>./tests/TestCase</directory>
     </testsuite>
     <!-- Add plugin test suites here. -->
