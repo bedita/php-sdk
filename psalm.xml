@@ -11,6 +11,11 @@
     <issueHandlers>
         <ImplicitToStringCast errorLevel="suppress" />
         <UndefinedConstant errorLevel="suppress" />
+        <TaintedSSRF>
+            <errorLevel type="suppress">
+                <file name="src/BaseClient.php" />
+            </errorLevel>
+        </TaintedSSRF>
     </issueHandlers>
     <projectFiles>
         <directory name="src" />

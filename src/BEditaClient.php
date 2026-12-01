@@ -117,7 +117,15 @@ class BEditaClient extends BaseClient
         ?array $query = null,
         ?array $headers = null,
     ): ?array {
-        return $this->get(sprintf('/%s/%s', $type, $id), $query, $headers);
+        return $this->get(
+            sprintf(
+                '/%s/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+            ),
+            $query,
+            $headers,
+        );
     }
 
     /**
@@ -137,7 +145,16 @@ class BEditaClient extends BaseClient
         ?array $query = null,
         ?array $headers = null,
     ): ?array {
-        return $this->get(sprintf('/%s/%s/%s', $type, $id, $relation), $query, $headers);
+        return $this->get(
+            sprintf(
+                '/%s/%s/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+                $this->validatePathSegment($relation),
+            ),
+            $query,
+            $headers,
+        );
     }
 
     /**
@@ -158,7 +175,12 @@ class BEditaClient extends BaseClient
         ?array $headers = null,
     ): ?array {
         return $this->post(
-            sprintf('/%s/%s/relationships/%s', $type, $id, $relation),
+            sprintf(
+                '/%s/%s/relationships/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+                $this->validatePathSegment($relation),
+            ),
             json_encode(compact('data')),
             $headers,
         );
@@ -182,7 +204,12 @@ class BEditaClient extends BaseClient
         ?array $headers = null,
     ): ?array {
         return $this->delete(
-            sprintf('/%s/%s/relationships/%s', $type, $id, $relation),
+            sprintf(
+                '/%s/%s/relationships/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+                $this->validatePathSegment($relation),
+            ),
             json_encode(compact('data')),
             $headers,
         );
@@ -240,11 +267,19 @@ class BEditaClient extends BaseClient
             ],
         ];
         if (!$id) {
-            return $this->post(sprintf('/%s', $type), json_encode($body), $headers);
+            return $this->post(sprintf('/%s', $this->validatePathSegment($type)), json_encode($body), $headers);
         }
         $body['data']['id'] = $id;
 
-        return $this->patch(sprintf('/%s/%s', $type, $id), json_encode($body), $headers);
+        return $this->patch(
+            sprintf(
+                '/%s/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+            ),
+            json_encode($body),
+            $headers,
+        );
     }
 
     /**
@@ -271,7 +306,13 @@ class BEditaClient extends BaseClient
      */
     public function deleteObject(string|int $id, string $type): ?array
     {
-        return $this->delete(sprintf('/%s/%s', $type, $id));
+        return $this->delete(
+            sprintf(
+                '/%s/%s',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+            ),
+        );
     }
 
     /**
@@ -285,7 +326,7 @@ class BEditaClient extends BaseClient
     {
         $response = null;
         try {
-            $response = $this->delete(sprintf('/%s?ids=%s', $type, implode(',', $ids)));
+            $response = $this->delete(sprintf('/%s?ids=%s', $this->validatePathSegment($type), implode(',', $ids)));
         } catch (Exception $e) {
             // fallback to delete one by one, to be retrocompatible
             foreach ($ids as $id) {
@@ -304,7 +345,7 @@ class BEditaClient extends BaseClient
      */
     public function remove(string|int $id): ?array
     {
-        return $this->delete(sprintf('/trash/%s', $id));
+        return $this->delete(sprintf('/trash/%s', $this->validatePathSegment((string)$id)));
     }
 
     /**
@@ -383,7 +424,7 @@ class BEditaClient extends BaseClient
      */
     public function createMedia(string $type, array $body): string
     {
-        $response = $this->post(sprintf('/%s', $type), json_encode($body));
+        $response = $this->post(sprintf('/%s', $this->validatePathSegment($type)), json_encode($body));
         if (empty($response)) {
             throw new BEditaClientException('Invalid response from POST ' . sprintf('/%s', $type));
         }
@@ -403,7 +444,7 @@ class BEditaClient extends BaseClient
     public function addStreamToMedia(string $streamId, string $id, string $type): void
     {
         $response = $this->patch(
-            sprintf('/streams/%s/relationships/object', $streamId),
+            sprintf('/streams/%s/relationships/object', $this->validatePathSegment($streamId)),
             json_encode([
                 'data' => [
                     'id' => $id,
@@ -413,7 +454,7 @@ class BEditaClient extends BaseClient
         );
         if (empty($response)) {
             throw new BEditaClientException(
-                'Invalid response from PATCH ' . sprintf('/streams/%s/relationships/object', $id),
+                'Invalid response from PATCH ' . sprintf('/streams/%s/relationships/object', $streamId),
             );
         }
     }
@@ -451,7 +492,7 @@ class BEditaClient extends BaseClient
     public function schema(string $type): ?array
     {
         return $this->get(
-            sprintf('/model/schema/%s', $type),
+            sprintf('/model/schema/%s', $this->validatePathSegment($type)),
             null,
             ['Accept' => 'application/schema+json'],
         );
@@ -481,7 +522,7 @@ class BEditaClient extends BaseClient
     public function restoreObject(string|int $id, string $type): ?array
     {
         return $this->patch(
-            sprintf('/trash/%s', $id),
+            sprintf('/trash/%s', $this->validatePathSegment((string)$id)),
             json_encode([
                 'data' => [
                     'id' => $id,
@@ -531,6 +572,14 @@ class BEditaClient extends BaseClient
             ],
         ]);
 
-        return $this->post(sprintf('/%s/%s/actions/clone', $type, $id), $body, $headers);
+        return $this->post(
+            sprintf(
+                '/%s/%s/actions/clone',
+                $this->validatePathSegment($type),
+                $this->validatePathSegment((string)$id),
+            ),
+            $body,
+            $headers,
+        );
     }
 }

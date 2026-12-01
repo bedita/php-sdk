@@ -19,6 +19,7 @@ use BEdita\SDK\BaseClient;
 use BEdita\SDK\BEditaClient;
 use BEdita\SDK\BEditaClientException;
 use Exception;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -26,8 +27,9 @@ use ReflectionClass;
 use ReflectionProperty;
 
 /**
- * Test for class BaseClient
+ * {@see \BEdita\SDK\BaseClient} Test Case
  */
+#[CoversClass(BaseClient::class)]
 class BaseClientTest extends TestCase
 {
     /**
@@ -806,5 +808,45 @@ class BaseClientTest extends TestCase
         static::assertEquals($expected['code'], $this->client->getStatusCode());
         static::assertEquals($expected['message'], $this->client->getStatusMessage());
         static::assertEmpty($response);
+    }
+
+    /**
+     * Data provider for `testValidatePathSegment`
+     *
+     * @return array<string, array<mixed>>
+     */
+    public static function pathSegmentProvider(): array
+    {
+        return [
+            'id string' => ['999', false],
+            'type string with underscore' => ['my_test', false],
+            'type string with dash' => ['my-test', false],
+            ['invalid segment', true],
+        ];
+    }
+
+    /**
+     * Test `validatePathSegment`
+     *
+     * @param string $segment The segment to test
+     * @param bool $expectException The expected exception flag
+     * @return void
+     */
+    #[DataProvider('pathSegmentProvider')]
+    public function testValidatePathSegment(string $segment, bool $expectException): void
+    {
+        if ($expectException) {
+            $this->expectException(BEditaClientException::class);
+            $this->expectExceptionMessage(sprintf('Invalid path segment: %s', $segment));
+        }
+        $this->authenticate();
+        $client = new class ($this->apiBaseUrl, $this->apiKey) extends BaseClient {
+            public function validate($segment)
+            {
+                return parent::validatePathSegment($segment);
+            }
+        };
+        $actual = $client->validate($segment);
+        static::assertSame($segment, $actual);
     }
 }

@@ -17,12 +17,14 @@ namespace BEdita\SDK\Test\TestCase;
 use BEdita\SDK\BEditaClient;
 use BEdita\SDK\BEditaClientException;
 use Exception;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Test class for BEditaClient
+ * {@see \BEdita\SDK\BEditaClient} Test Case
  */
+#[CoversClass(BEditaClient::class)]
 class BEditaClientTest extends TestCase
 {
     /**
@@ -614,7 +616,7 @@ class BEditaClientTest extends TestCase
             }
         };
         $this->expectException(BEditaClientException::class);
-        $this->expectExceptionMessage('Invalid response from PATCH /streams/999/relationships/object');
+        $this->expectExceptionMessage('Invalid response from PATCH /streams/123456789/relationships/object');
         $this->expectExceptionCode(503);
         $client->addStreamToMedia('123456789', '999', 'images');
     }
